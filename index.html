@@ -237,43 +237,59 @@ body.custom-backdrop[data-scene="reveal"] .paper-light { background: radial-grad
   grid-template-rows:repeat(var(--rows),minmax(0,1fr)); row-gap:var(--row-gap);
 }
 .winner {
-  grid-column:var(--wide-start) / span 2; min-width:0; min-height:0;
+  grid-column:var(--wide-start) / span 2; min-width:0; min-height:0; position:relative;
+  margin-inline:calc(var(--card-gap) / 2);
+}
+.names { isolation:isolate; }
+.names:has(.award-aura) {
+  --row-gap:min(3.6vh,calc(7.8vh / var(--rows))); --card-gap:min(2.15vw,calc(10.5vw / var(--cols)));
+}
+.winner-heading,.winner-foot { position:relative; z-index:2; }
+.winner-face {
+  position:absolute; inset:0; z-index:1;
   display:grid; grid-template-rows:19fr 17fr 44fr 20fr; justify-items:center; align-items:center;
-  margin-inline:calc(var(--card-gap) / 2); padding:min(1.15vh,calc(3.8vh / var(--rows))) min(.75vw,calc(4vw / var(--cols)));
+  padding:min(1.15vh,calc(3.8vh / var(--rows))) min(.75vw,calc(4vw / var(--cols)));
   container-type:size; border:1px solid #fff9fded; border-radius:min(2.2vh,calc(12vh / var(--rows)));
   background:linear-gradient(156deg,#fffafdf5 1%,#f9e6f3f5 35%,#f4eafaf5 67%,#e3eaf9f7 100%);
   box-shadow:inset 0 0 0 1px #b880a02b,0 .4vh 1.25vh -.55vh #794b794d;
   animation:inscribe .38s cubic-bezier(.2,.7,.23,1) both;
 }
-.names.with-depts .winner {grid-template-rows:19fr 16fr 39fr 17fr 9fr;}
-.winner[data-tier="1"] {
-  --gold:#e19a17; --gold-shade:#a56510; --gold-high:#ffe187; --gold-glint:#fffdf0;
-  --rim:clamp(3.5px,.53vh,8px); --halo-size:clamp(10px,2vh,30px); --halo-color:#ffa61cba;
-  --spark-size:clamp(13px,2.5vh,33px); --orbit:3.4s; --pulse:2.8s; --spark-peak:1;
+.names.with-depts .winner-face {grid-template-rows:19fr 16fr 39fr 17fr 9fr;}
+.winner[data-tier="1"] .winner-face {
+  --gold:#f0ad30; --gold-shade:#96540b; --gold-high:#ffe79b; --gold-glint:#ffffe4;
+  --rim:clamp(3.5px,.53vh,8px); --halo-size:clamp(11px,2.15vh,32px); --halo-color:#ffac36bb;
+  --orbit:3.3s; --pulse:3s;
+  background:radial-gradient(ellipse 84% 28% at 50% 66%,#a56421 0%,transparent 88%),
+    linear-gradient(148deg,#633242,#361e3d 36%,#41233b 70%,#342036);
 }
-.winner[data-tier="2"] {
-  --gold:#d6a34e; --gold-shade:#a67a36; --gold-high:#f7dea0; --gold-glint:#fffbe6;
-  --rim:clamp(2.5px,.36vh,5.5px); --halo-size:clamp(6px,1.15vh,18px); --halo-color:#e5ab527d;
-  --spark-size:clamp(10px,1.8vh,24px); --orbit:4.3s; --pulse:3.7s; --spark-peak:.92;
+.winner[data-tier="2"] .winner-face {
+  --gold:#ce9541; --gold-shade:#a46c2b; --gold-high:#fee3a3; --gold-glint:#fffae1;
+  --rim:clamp(2.5px,.36vh,5.5px); --halo-size:clamp(6px,1.15vh,18px); --halo-color:#e7ac587c;
+  --orbit:4.2s; --pulse:3.6s;
+  background:linear-gradient(132deg,#fff9ef,#ffe3c3 36%,#fff4e1 65%,#f8d9c2);
 }
-.winner[data-tier="3"] {
-  --gold:#c8a469; --gold-shade:#a4895a; --gold-high:#e9d6ac; --gold-glint:#fff9e2;
-  --rim:clamp(2px,.25vh,4px); --halo-size:clamp(4px,.7vh,11px); --halo-color:#d6b57772;
-  --spark-size:clamp(8px,1.4vh,18px); --orbit:5.2s; --pulse:4.5s; --spark-peak:.81;
+.winner[data-tier="3"] .winner-face {
+  --gold:#bb925a; --gold-shade:#b19875; --gold-high:#eddbba; --gold-glint:#fff9e5;
+  --rim:clamp(1px,.16vh,2px); --halo-size:clamp(2px,.48vh,8px); --halo-color:#cca66b5c;
+  --orbit:5.2s; --pulse:4.3s;
 }
-.winner:is([data-tier="1"],[data-tier="2"],[data-tier="3"]) {
-  --delay:0s; position:relative; border-color:var(--gold);
+.winner:is([data-tier="1"],[data-tier="2"],[data-tier="3"]) .winner-face {
+  --edge-out:min(calc(var(--card-gap) * .49),3.6cqw);
+  isolation:isolate; overflow:visible; border-color:var(--gold);
   box-shadow:inset 0 0 0 var(--rim) var(--gold-high),0 0 var(--halo-size) var(--halo-color),0 .4vh 1.25vh -.55vh #794b794d;
 }
-/* Offset neighbors so equally ranked cards do not brighten in lockstep. */
+.winner:is([data-tier="1"],[data-tier="2"],[data-tier="3"]) .winner-face > :is(.winner-name,.winner-award,.winner-photo,.winner-item,.winner-dept) {
+  position:relative; z-index:2;
+}
+.winner { --delay:0s; }
 .winner:nth-child(3n+2) { --delay:-1.3s; }
 .winner:nth-child(3n) { --delay:-2.6s; }
 .winner:nth-child(5n+1) { --delay:-.65s; }
 .winner-rim {
-  position:absolute; inset:-1px; border:var(--rim) solid var(--gold); border-radius:inherit;
+  z-index:1; position:absolute; inset:-1px; border:var(--rim) solid var(--gold); border-radius:inherit;
   pointer-events:none; overflow:hidden;
 }
-/* Rotate a single painted gradient behind a ring mask. The center stays clear of the card content. */
+/* Only the metal rim is masked. The crest, shoulders and outside glow get the space between cards. */
 @supports (mask-composite:exclude) or (-webkit-mask-composite:xor) {
   .winner-rim {
     border:0; padding:var(--rim);
@@ -290,34 +306,139 @@ body.custom-backdrop[data-scene="reveal"] .paper-light { background: radial-grad
       var(--gold) 245deg,var(--gold-shade) 306deg,var(--gold-shade));
   }
 }
-.winner:is([data-tier="1"],[data-tier="2"],[data-tier="3"])::before {
-  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:.55;
-  box-shadow:0 0 var(--halo-size) var(--gold),inset 0 0 var(--rim) var(--gold-high);
+.award-rays,.award-burst,.award-emblem,.award-emblem::before,.award-emblem::after {
+  position:absolute; pointer-events:none;
 }
-.winner:is([data-tier="1"],[data-tier="2"],[data-tier="3"])::after {
-  content:""; position:absolute; top:0; right:12%; width:var(--spark-size); aspect-ratio:1;
-  pointer-events:none; opacity:var(--spark-peak); transform:translate(50%,-50%);
-  background:radial-gradient(circle,var(--gold-glint) 12%,var(--gold-high) 43%,var(--gold) 76%);
+.award-emblem::before,.award-emblem::after { content:""; }
+.award-emblem { z-index:3; }
+.award-aura,.award-aura::before,.award-aura::after,.award-aura i,.award-aura b {
+  position:absolute; pointer-events:none;
+}
+/* Separate all exterior lights from all card faces so a neighbouring winner always reads cleanly. */
+.award-aura {
+  z-index:0; inset:-13% -24% -5%; transform-origin:50% 82%;
+  background:radial-gradient(ellipse 72% 53% at 50% 53%,#e4a348ad 33%,#efb14a88 62%,#ffd9702b 79%,transparent 100%);
+}
+.award-aura::before {
+  content:""; inset:0; transform-origin:50% 88%;
+  background:repeating-conic-gradient(from -35deg at 50% 88%,#df961b 0deg,#ffe382 2deg,#ffffce 3.4deg,#f4b623 5deg,transparent 6.2deg 12deg);
+  clip-path:polygon(50% 90%,0 35%,15% 45%,3% 20%,24% 45%,10% 6%,30% 35%,24% 0,41% 32%,39% 3%,48% 24%,50% 0,54% 24%,61% 4%,59% 32%,77% 0,69% 35%,89% 8%,77% 44%,98% 21%,86% 47%,100% 33%);
+}
+.award-aura::after {
+  content:""; inset:3% 0 7%; transform-origin:50% 64%;
+  background:radial-gradient(ellipse at center,#fffed3 2%,#ffe17c 14%,#eca52f 52%,#de9628b3 70%,transparent 88%);
+  clip-path:polygon(50% 72%,0 58%,22% 61%,0 44%,28% 57%,6% 24%,36% 54%,13% 10%,50% 66%,86% 10%,63% 54%,94% 24%,72% 57%,100% 44%,78% 61%,100% 58%);
+}
+.award-aura i {
+  inset:0; opacity:.95;
+  background:radial-gradient(circle at 7% 34%,#fff6bd 0 1px,#db8d14 2px,transparent 4px),
+    radial-gradient(circle at 13% 48%,#fff9c8 0 2px,#e7a12c 3px,transparent 5px),
+    radial-gradient(circle at 27% 11%,#fff3af 0 2px,#dba02c 3px,transparent 4px),
+    radial-gradient(circle at 71% 8%,#fff9bd 0 2px,#eab338 3px,transparent 4px),
+    radial-gradient(circle at 91% 39%,#fffac7 0 2px,#e7a936 3px,transparent 5px),
+    radial-gradient(circle at 92% 59%,#fff3ad 0 1px,#db8d14 2px,transparent 4px);
+}
+.award-aura b {
+  inset:0; opacity:0; transform-origin:50% 57%;
+  background:repeating-conic-gradient(from 5deg at 50% 56%,transparent 0deg 9deg,#e9a134 11deg,#fff4ab 13deg 14deg,transparent 16deg 23deg);
+  mask-image:radial-gradient(ellipse,#000 25%,#000 48%,transparent 76%);
+}
+/* First prize: a cut-gold sunburst crests the card; the pillar rises from the prize itself. */
+.winner[data-tier="1"] .award-emblem {
+  width:78%; height:min(8.25cqh,calc(var(--row-gap) * 1.58)); top:0; left:11%; transform:translateY(-58%);
+  filter:drop-shadow(0 1px 0 #9d661f) drop-shadow(0 0 4px #ffd55c);
+}
+.winner[data-tier="1"] .award-emblem::before {
+  inset:0;
+  background:linear-gradient(0deg,#aa6317,#ffe08c 39%,#fffbd8 63%,#dc8c1a 78%,#ffffe1);
+  clip-path:polygon(0 40%,31% 62%,21% 16%,43% 57%,38% 4%,47% 46%,50% 0,54% 46%,63% 4%,58% 57%,80% 16%,69% 62%,100% 40%,76% 85%,57% 85%,50% 100%,43% 85%,24% 85%);
+}
+.winner[data-tier="1"] .award-emblem::after {
+  top:21%; left:44%; width:12%; height:71%; background:conic-gradient(from 45deg,#995014,#ffdb60,#fffbd0,#d2851b,#995014);
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+.award-rays {
+  z-index:0; top:25%; bottom:18%; left:4%; right:4%; transform-origin:50% 94%;
+  background:linear-gradient(90deg,transparent 8%,#ffc35836 25%,#ffe098b8 31%,transparent 36%,
+    #ffb94520 44%,#fffbd8 49.6%,#fff0abcb 51.4%,#ffbd477a 56%,transparent 65%,#ffe295a3 75%,transparent 94%);
+  clip-path:polygon(2% 0,37% 77%,27% 0,44% 60%,44% 0,53% 0,54% 69%,76% 0,81% 0,62% 81%,100% 0,62% 98%,39% 98%);
+  mask-image:linear-gradient(transparent,#000 26%,#000 91%,transparent);
+}
+.winner[data-tier="1"] .winner-face::before {
+  content:""; position:absolute; z-index:1; left:14%; right:14%; bottom:19%; height:6.4%; border-radius:50%;
+  border:1px solid #fff4bd; pointer-events:none;
+  background:radial-gradient(ellipse,#ffffd9 3%,#ffd557 28%,#fcad2cb0 50%,transparent 71%);
+  box-shadow:0 0 1.35vh #ffcd53,inset 0 0 .6vh #ffde78;
+}
+.names.with-depts .winner[data-tier="1"] .winner-face::before { bottom:27.5%; }
+.names.with-depts .award-rays { bottom:26%; }
+.winner[data-tier="1"] .winner-face::after {
+  content:""; position:absolute; z-index:1; inset:-1px; border:2px solid var(--gold-high); border-radius:inherit;
+  pointer-events:none; opacity:0;
+}
+.award-burst {
+  z-index:0; inset:17% calc(-1 * var(--edge-out)) 16%; transform-origin:50% 55%; opacity:0;
+  background:repeating-conic-gradient(from 7deg at 50% 57%,transparent 0deg 13deg,#fff4acbc 14deg,#ffbb429c 16deg,transparent 18deg 25deg);
+  mask-image:radial-gradient(ellipse,#000 12%,#000 48%,transparent 75%);
+}
+.winner[data-tier="1"] :is(.winner-name,.winner-item,.winner-dept) { color:#fff5de; text-shadow:0 1px 3px #371a2c; }
+.winner[data-tier="1"] .winner-award {
+  color:#512b12; background:linear-gradient(110deg,#d99326,#ffeca2 46%,#fff6c3 57%,#e5a63f);
+  padding-inline:.95em; border-radius:0; clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%);
+}
+.winner[data-tier="1"] .winner-photo { box-shadow:0 0 0 2px #f3c467,0 0 1.6vh .25vh #ffbb489c; }
+/* Second prize: two mirrored, split-metal wings extend through the side rails. */
+.winner[data-tier="2"] .award-emblem { inset:22% calc(-1 * var(--edge-out)) 20%; }
+.winner[data-tier="2"] .award-emblem::before,.winner[data-tier="2"] .award-emblem::after {
+  width:clamp(9px,10cqw,33px); height:100%; top:0;
+  background:linear-gradient(153deg,#9b6334 0%,#edbb62 18%,#fff4c3 31%,#bc8134 46%,#ffd780 63%,#fff8d8 75%,#a26727);
+  clip-path:polygon(0 0,31% 18%,92% 36%,100% 47%,51% 39%,88% 54%,86% 66%,47% 58%,72% 78%,66% 100%,24% 78%,14% 61%,39% 69%,9% 48%,2% 31%,38% 42%,8% 21%);
+}
+.winner[data-tier="2"] .award-emblem::before { left:0; }
+.winner[data-tier="2"] .award-emblem::after { right:0; scale:-1 1; }
+.winner[data-tier="2"] .winner-face::before {
+  content:""; position:absolute; z-index:0; inset:clamp(3px,.5vh,7px); border:1px solid #d4a15d;
+  border-radius:inherit; box-shadow:inset 0 0 .65vh #ffc76265; pointer-events:none;
+}
+.winner[data-tier="2"] .winner-award { color:#66411f; background:linear-gradient(110deg,#f7ce8a,#fff3cb,#e7ba70); }
+/* Third prize: two etched gold corners hold the diagonal; a small glint travels along each. */
+.winner[data-tier="3"] .award-emblem { inset:0; }
+.winner[data-tier="3"] .award-emblem::before,.winner[data-tier="3"] .award-emblem::after {
+  width:24%; height:17%; background:linear-gradient(125deg,#a87938,#eac273 37%,#fff9d9 49%,#d8ac62 60%,#b28b51);
+  clip-path:polygon(0 27%,16% 0,100% 0,73% 8%,25% 8%,8% 32%,8% 71%,0 100%);
+}
+.winner[data-tier="3"] .award-emblem::before { left:-1px; top:-1px; }
+.winner[data-tier="3"] .award-emblem::after { right:-1px; bottom:-1px; rotate:180deg; }
+.winner[data-tier="3"] .winner-face::after {
+  content:""; position:absolute; z-index:3; top:0; left:14%; width:clamp(6px,3.9cqw,14px); aspect-ratio:1;
+  background:#fff2be; pointer-events:none; transform:translate(-50%,-50%);
   clip-path:polygon(50% 0,59% 39%,100% 50%,60% 58%,50% 100%,41% 60%,0 50%,40% 41%);
 }
 @media (prefers-reduced-motion:no-preference) {
+  .award-aura::before { animation:aura-rise 3.6s ease-in-out var(--delay) infinite alternate; }
+  .award-aura::after { animation:aura-open 3.1s ease-in-out var(--delay) infinite alternate; }
+  .award-aura i { animation:aura-embers 2.8s ease-in-out var(--delay) infinite; }
+  .award-aura b { animation:award-burst .95s cubic-bezier(.17,.63,.22,1) both; }
   .winner-rim::before { animation:gold-orbit var(--orbit) linear var(--delay) infinite; }
-  .winner:is([data-tier="1"],[data-tier="2"],[data-tier="3"])::before {
-    animation:gold-breathe var(--pulse) ease-in-out var(--delay) infinite alternate;
-  }
-  .winner:is([data-tier="1"],[data-tier="2"],[data-tier="3"])::after {
-    animation:gold-star var(--pulse) ease-in-out var(--delay) infinite;
-  }
+  .winner[data-tier="1"] .award-rays { animation:award-pillar 3.15s ease-in-out var(--delay) infinite alternate; }
+  .winner[data-tier="1"] .award-burst { animation:award-burst .85s cubic-bezier(.17,.63,.22,1) both; }
+  .winner[data-tier="1"] .winner-face::after { animation:award-shock .85s ease-out both; }
+  .winner[data-tier="1"] .winner-face::before { animation:gold-breathe var(--pulse) ease-in-out var(--delay) infinite alternate; }
+  .winner[data-tier="2"] .award-emblem { animation:award-wings var(--pulse) ease-in-out var(--delay) infinite alternate; }
+  .winner[data-tier="3"] .award-emblem,.winner[data-tier="3"] .winner-face::after { animation:gold-breathe var(--pulse) ease-in-out var(--delay) infinite alternate; }
 }
 @keyframes gold-orbit {
   from { transform:translate(-50%,-50%) rotate(0deg); }
   to { transform:translate(-50%,-50%) rotate(360deg); }
 }
-@keyframes gold-breathe { from { opacity:.12; } to { opacity:.82; } }
-@keyframes gold-star {
-  0%,100% {opacity:.38; transform:translate(50%,-50%) scale(.64);}
-  46% {opacity:var(--spark-peak); transform:translate(50%,-50%) scale(1.2);}
-}
+@keyframes gold-breathe { from { opacity:.42; } to { opacity:1; } }
+@keyframes aura-rise { from { transform:scale(.96,.97); opacity:.8; } to { transform:scale(1.024,1.04); opacity:1; } }
+@keyframes aura-open { from { transform:scale(.96,1); opacity:.65; } to { transform:scale(1.03,1.025); opacity:.97; } }
+@keyframes aura-embers { 0% { opacity:0; transform:translateY(2%); } 28%,63% { opacity:1; } 100% { opacity:0; transform:translateY(-4%); } }
+@keyframes award-pillar { from { opacity:.52; transform:scale(.92,.85); } to { opacity:.96; transform:scale(1.04,1.04); } }
+@keyframes award-wings { from { opacity:.75; transform:scale(.96,.92); } to { opacity:1; transform:scale(1,1.03); } }
+@keyframes award-burst { 0% { opacity:0; transform:scale(.42); } 24% { opacity:1; } 100% { opacity:0; transform:scale(1.14); } }
+@keyframes award-shock { from { opacity:.9; transform:scale(.96); } to { opacity:0; transform:scale(1.07); } }
 .winner-name, .winner-item, .winner-dept, .winner-award {
   min-width:0; max-width:100%; margin:0; overflow-wrap:anywhere; text-wrap:balance; line-height:1.08;
 }
@@ -342,7 +463,7 @@ body.custom-backdrop[data-scene="reveal"] .paper-light { background: radial-grad
 .winner-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.8em; color:var(--muted); line-height:1.25; font-weight:570; font-size:clamp(.7rem,min(1.06vw,1.7vh),1.8rem); }
 .winner-foot span { padding-left:.8em; border-left:1px solid #864d6866; font-variant-numeric:tabular-nums; }
 @keyframes inscribe { from { transform: translateY(7px); opacity: 0; } }
-.stage[data-effect="direct"] .winner { animation: none; }
+.stage[data-effect="direct"] .winner-face { animation: none; }
 .celebration-layer {
   position: fixed; z-index: 0; inset: 0; pointer-events: none; overflow: hidden;
   mask-image: radial-gradient(ellipse 46% 36% at 50% 56%,transparent 58%,#000 100%);
@@ -393,7 +514,8 @@ body.custom-backdrop[data-scene="reveal"] .paper-light { background: radial-grad
     height:calc(var(--rows) * var(--phone-card-height) + (var(--rows) - 1) * var(--row-gap));
     flex:0 1 auto;
   }
-  .winner { grid-column-start:var(--narrow-start); padding:min(.65vh,calc(2vh / var(--rows))) min(.65vw,calc(3vw / var(--cols))); }
+  .winner { grid-column-start:var(--narrow-start); }
+  .winner-face { padding:min(.65vh,calc(2vh / var(--rows))) min(.65vw,calc(3vw / var(--cols))); }
   .winner-name { font-size:min(27.5cqw,17cqh,var(--label-fit)); }
   .winner-item { font-size:min(18.8cqw,10.5cqh,var(--label-fit)); }
   .winner-award { font-size:min(21cqw,11.4cqh,var(--label-fit)); }
@@ -432,6 +554,11 @@ body.custom-backdrop[data-scene="reveal"] .paper-light { background: radial-grad
 }
 @media (pointer: fine) {
   :fullscreen .stage-controls.preview-controls:not(.shown):not(:focus-within) { opacity: 0; pointer-events: none; }
+}
+@media (max-height:550px), (max-width:400px) and (max-height:650px) {
+  html:not(:fullscreen) body[data-scene="winners"]:has(.stage-controls:not(.preview-controls) button) .stage {
+    padding-bottom:calc(55px + env(safe-area-inset-bottom,0px));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -542,13 +669,17 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       <p>${Se(e.drawCount)} \u4F4D\u83B7\u5956\u8005</p>
     </div>
   </section>`}function Ji(e,t){Gi?.(),Kn(),Ki(e),_u(e,t);let r=e.querySelector(".winner-area");if(r){for(let s of["wide","narrow"])r.style.setProperty("--"+s+"-cols",r.dataset[s+"Cols"]),r.style.setProperty("--"+s+"-rows",r.dataset[s+"Rows"]);for(let s of r.querySelectorAll(".winner"))s.style.setProperty("--wide-start",s.dataset.wideStart),s.style.setProperty("--narrow-start",s.dataset.narrowStart);for(let[s,l,u]of[[".winner-name",18,2],[".winner-award",13,2],[".winner-item",17,3],[".winner-dept",8,2]])for(let c of r.querySelectorAll(s)){let f=0;for(let d of c.textContent)f+=/[\u0000-\u024f]/u.test(d)&&!/[MW@]/.test(d)?.68:1;let h=[];for(let d=1;d<=u;d++){let y=(s===".winner-award"?78:94)/Math.max(1,Math.ceil(f/d));h.push(`min(${y.toFixed(2)}cqw,${(l/(d*1.1)).toFixed(2)}cqh)`)}c.style.setProperty("--label-fit","max("+h.join(",")+")")}}let n=e.querySelector(".roll-window");Gi=n&&Vi(n,t);let o=Math.max(0,t.now-t.startedAt),i=e.querySelector(".drawing");i&&t.nextAt&&(i.style.setProperty("--phase-duration",Math.max(1,t.nextAt-t.startedAt)+"ms"),i.style.setProperty("--phase-offset",-o+"ms"));let a=e.querySelector(".celebration-layer");a&&t.nextAt&&(Xn=Xi(a,t))}var Cu=["","\u4E00\u7B49\u5956","\u4E8C\u7B49\u5956","\u4E09\u7B49\u5956","\u56DB\u7B49\u5956","\u4E94\u7B49\u5956"];function Hn(e){return Cu[e]??""}function Qi(e,t){return Number.isInteger(e)&&e>=0&&e<t&&e>=t-2}function ea(e,t){let r=new Map;for(let n of t)r.set(n,(r.get(n)??0)+1);return e.map(n=>({...n,count:n.count-(r.get(n.id)??0)}))}function Ru(e){let t=new Uint32Array(1),r=2**32-2**32%e;do crypto.getRandomValues(t);while(t[0]>=r);return t[0]%e}function ta(e,t,r,n=Ru){let o=e.filter(l=>l.count>0&&(r||l.tier!==1)),i=o.map(l=>l.count),a=i.reduce((l,u)=>l+u,0);if(!Number.isSafeInteger(t)||t<0||t>a)throw new Error("\u672C\u8F6E\u53EF\u62BD\u5956\u54C1\u5E93\u5B58\u4E0D\u8DB3\u3002");let s=[];for(let l=0;l<t;l++){let u=n(a);for(let c=0;c<i.length;c++){if(u<i[c]){s.push(o[c]),i[c]--,a--;break}u-=i[c]}}return s}var Tr={draw:"\u6309\u62BD\u51FA\u987A\u5E8F",pinyin:"\u6309\u59D3\u540D\u62FC\u97F3"},ku=new Intl.Collator("zh-CN-u-co-pinyin",{numeric:!0,sensitivity:"base"});function ra(e,t){return t==="pinyin"?[...e].sort((r,n)=>ku.compare(r.name,n.name)):e}var Pr=Object.freeze({enabled:!0,advance:"ArrowDown",previous:"ArrowUp",fullscreen:"KeyF"}),Ar=Object.freeze(Object.fromEntries([["ArrowDown","\u2193"],["ArrowUp","\u2191"],["ArrowLeft","\u2190"],["ArrowRight","\u2192"],["PageDown","Page Down"],["PageUp","Page Up"],["Space","\u7A7A\u683C"],["Enter","Enter"],...[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(e=>["Key"+e,e]),...[..."0123456789"].map(e=>["Digit"+e,e])]));function na(e){if(!e||typeof e.enabled!="boolean")return"\u8BF7\u8BBE\u7F6E\u5927\u5C4F\u6309\u952E\u63A7\u5236\u5F00\u5173\u3002";let t=[e.advance,e.previous,e.fullscreen];return t.every(r=>typeof r=="string"&&Object.hasOwn(Ar,r))?new Set(t).size===t.length?"":"\u7EE7\u7EED\u3001\u4E0A\u4E00\u9875\u548C\u5168\u5C4F\u5FC5\u987B\u4F7F\u7528\u4E09\u4E2A\u4E0D\u540C\u7684\u6309\u952E\u3002":"\u8BF7\u9009\u62E9\u65B9\u5411\u952E\u3001\u7FFB\u9875\u952E\u3001\u7A7A\u683C\u3001Enter\u3001\u5B57\u6BCD\u6216\u6570\u5B57\u3002"}var Ue=document.querySelector("#stage"),Yn=document.querySelector("#backdrop"),Rr=document.querySelector("#connection"),gt=document.querySelector("#stage-controls"),ro=document.querySelector("#presenter-cue"),me=new URLSearchParams(location.search),wt=Yt==="audience",Gt=!wt&&document.documentElement.dataset.demoSource,kr=wt?null:Gt?"full":me.get("preview"),Te=kr==="full"||Object.hasOwn(zn,kr),we=!!Gt||Te&&me.get("demo")==="1",Ze=Te&&!we&&["roll","winners"].includes(me.get("inspect"))?me.get("inspect"):"",Y,oa,Ir,ia,no=1/0,oo,he,le,io=0,aa,_r,Jn=!1,Cr,Pe,Qn=!1,Ke,ao,sa=-1/0,la;function ua(e,t){let r=Math.max(1,Math.ceil(e/t)),n=Math.max(1,Math.ceil(e/r)),o=[];for(let i=0;i<r;i++){let a=Math.floor(e/r)+ +(i<e%r);for(let s=0;s<a;s++)o.push(n-a+s*2+1)}return{rows:r,columns:n,starts:o}}function Nu(e,t,r,n,o){let i=mt(t),a=new Map(i.map(u=>[u.id,u])),s=e.some(u=>u.dept),l=t?.pooled?void 0:[1,2,3,4,5].find(u=>Hn(u)===t?.title);return`<ol class="names${s?" with-depts":""}" role="list" aria-label="\u4E2D\u5956\u540D\u5355">
-    ${e.map((u,c)=>{let f=a.get(u.prizeId)??(i.length===1?i[0]:void 0),h=u.prizeName??f?.name,d=u.prizeTier??f?.tier??l,y=d?Hn(d):t?.pooled?"\u4E2D\u5956":t?.title||"\u4E2D\u5956",S=f?.previewUrl??(i.length===1?r:void 0)??We(u.prizeImage??f?.image);return`<li class="winner" data-tier="${pe(d)}" data-wide-start="${n.starts[c]}" data-narrow-start="${o.starts[c]}">
-        ${d>=1&&d<=3?'<span class="winner-rim" aria-hidden="true"></span>':""}
-        <strong class="winner-name">${pe(u.name)}</strong>
-        <span class="winner-award" data-tier="${pe(d)}">${pe(y)}</span>
-        ${Gn(S,"winner-photo")}
-        <span class="winner-item">${pe(h)}</span>
-        ${u.dept?`<span class="winner-dept">${pe(u.dept)}</span>`:""}
+    ${e.map((u,c)=>{let f=a.get(u.prizeId)??(i.length===1?i[0]:void 0),h=u.prizeName??f?.name,d=u.prizeTier??f?.tier??l,y=d?Hn(d):t?.pooled?"\u4E2D\u5956":t?.title||"\u4E2D\u5956",S=f?.previewUrl??(i.length===1?r:void 0)??We(u.prizeImage??f?.image),g=d>=1&&d<=3;return`<li class="winner" data-tier="${pe(d)}" data-wide-start="${n.starts[c]}" data-narrow-start="${o.starts[c]}">
+        ${Number(d)===1?'<div class="award-aura" aria-hidden="true"><i></i><b></b></div>':""}
+        <div class="winner-face">
+          ${g?'<i class="winner-rim" aria-hidden="true"></i><i class="award-emblem" aria-hidden="true"></i>':""}
+          ${Number(d)===1?'<i class="award-rays" aria-hidden="true"></i><i class="award-burst" aria-hidden="true"></i>':""}
+          <strong class="winner-name">${pe(u.name)}</strong>
+          <span class="winner-award" data-tier="${pe(d)}">${pe(y)}</span>
+          ${Gn(S,"winner-photo")}
+          <span class="winner-item">${pe(h)}</span>
+          ${u.dept?`<span class="winner-dept">${pe(u.dept)}</span>`:""}
+        </div>
       </li>`}).join("")}
   </ol>`}function Lu(e){let{round:t,winners:r,winnerCount:n}=e,o=r.length,i=o<4?Math.max(1,o):o<=14?Math.ceil(o/2):Math.ceil(Math.sqrt(o*1.55)),a=o<=9?i:Math.max(4,Math.ceil(Math.sqrt(o*.65))),s=ua(o,i),l=ua(o,a),u=`data-wide-cols="${s.columns}" data-wide-rows="${s.rows}" data-narrow-cols="${l.columns}" data-narrow-rows="${l.rows}"`,c=Te&&e.drawCount>e.availableCount,f=e.prizeShortage?"\u53EF\u62BD\u5956\u54C1\u4E0D\u8DB3":c?"\u53EF\u62BD\u4EBA\u6570\u4E0D\u8DB3":r.length?Te?"\u6A21\u62DF\u4E2D\u5956\u540D\u5355":"\u4E2D\u5956\u540D\u5355":"\u672C\u8F6E\u5F85\u8865\u62BD",h=vt(e),d=e.prizeShortage??(c?`\u672C\u8F6E\u9700\u62BD\u53D6 ${Se(e.drawCount)} \u4F4D\uFF0C\u5F53\u524D\u53EF\u62BD ${Se(e.availableCount)} \u4F4D`:n?`\u5171 ${Se(n)} \u4F4D\u83B7\u5956\u8005`:"");return`<section class="winner-area" data-count="${o}" ${u} aria-label="${pe(f)}">
     <header class="winner-heading">
